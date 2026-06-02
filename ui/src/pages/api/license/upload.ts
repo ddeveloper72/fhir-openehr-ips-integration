@@ -6,7 +6,7 @@ import { join } from 'path';
 const MAX_FILE_SIZE = 1024 * 1024; // 1MB - Firely licenses are typically < 10KB
 const ALLOWED_LICENSE_FIELDS = [
   'LicenseOptions',
-  'Licensee',
+  'Signature',
   'Plugins',
   'Validation',
   'RequestOptions',
@@ -17,15 +17,13 @@ const ALLOWED_LICENSE_FIELDS = [
 interface FirelyLicense {
   LicenseOptions: {
     Kind?: string;
+    LicenseVersion?: string;
     ValidUntil?: string;
+    Licensee?: string;
     Plugins?: string[];
     [key: string]: any;
   };
-  Licensee: {
-    Name?: string;
-    Email?: string;
-    [key: string]: any;
-  };
+  Signature?: string;
   [key: string]: any;
 }
 
@@ -40,13 +38,9 @@ function validateFirelyLicense(data: any): { valid: boolean; error?: string; lic
     return { valid: false, error: 'License must be a JSON object' };
   }
 
-  // Check for required root fields
+  // Check for required root field
   if (!data.LicenseOptions) {
     return { valid: false, error: 'Missing required field: LicenseOptions' };
-  }
-
-  if (!data.Licensee) {
-    return { valid: false, error: 'Missing required field: Licensee' };
   }
 
   // Validate LicenseOptions structure
@@ -54,9 +48,9 @@ function validateFirelyLicense(data: any): { valid: boolean; error?: string; lic
     return { valid: false, error: 'LicenseOptions must be an object' };
   }
 
-  // Validate Licensee structure
-  if (typeof data.Licensee !== 'object' || Array.isArray(data.Licensee)) {
-    return { valid: false, error: 'Licensee must be an object' };
+  // Check for Licensee inside LicenseOptions (typical Firely license structure)
+  if (!data.LicenseOptions.Licensee && !data.LicenseOptions.Issuer) {
+    return { valid: false, error: 'Missing Licensee or Issuer in LicenseOptions' };
   }
 
   // Check for suspicious fields (potential injection attempts)
@@ -190,8 +184,8 @@ export const POST: APIRoute = async ({ request }) => {
     await writeFile(configPath, sanitizedJson, 'utf-8');
 
     // Sanitize licensee name for response
-    const licenseeName = validation.license.Licensee?.Name 
-      ? sanitizeString(String(validation.license.Licensee.Name))
+    const licenseeName = validation.license.LicenseOptions?.Licensee 
+      ? sanitizeString(String(validation.license.LicenseOptions.Licensee))
       : 'Unknown';
 
     return new Response(JSON.stringify({ 

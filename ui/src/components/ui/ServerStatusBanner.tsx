@@ -86,15 +86,36 @@ export function ServerStatusBanner() {
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <div className="flex items-start space-x-3">
           <InformationCircleIcon className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <h3 className="text-sm font-semibold text-blue-900 mb-1">Server Initializing</h3>
-            <p className="text-sm text-blue-700 mb-2">
-              {status.message || 'The FHIR server is loading conformance resources. This typically takes 3-5 minutes on first startup.'}
-            </p>
-            <div className="flex items-center space-x-2">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-              <span className="text-xs text-blue-600">Checking again in 30 seconds...</span>
+          <div className="flex-1 space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-blue-900 mb-1">Server Initializing</h3>
+              <p className="text-sm text-blue-700 mb-2">
+                {status.message || 'The FHIR server is loading conformance resources. This typically takes 3-5 minutes on first startup.'}
+              </p>
+              <div className="flex items-center space-x-2">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                <span className="text-xs text-blue-600">Checking again in 30 seconds...</span>
+              </div>
             </div>
+
+            {/* Show license uploader in case initialization is stuck due to license issue */}
+            <div>
+              <button
+                onClick={() => setShowManualInstructions(!showManualInstructions)}
+                className="text-sm text-blue-700 hover:text-blue-900 underline font-medium"
+              >
+                {showManualInstructions ? '▼ Hide' : '▶ Show'} license upload options
+              </button>
+            </div>
+
+            {showManualInstructions && (
+              <div className="bg-white rounded-lg p-4">
+                <p className="text-sm text-blue-700 mb-3">
+                  If initialization is taking longer than expected (more than 10 minutes), it may indicate a license issue. Upload a new license:
+                </p>
+                <LicenseUploader onUploadSuccess={handleUploadSuccess} />
+              </div>
+            )}
           </div>
         </div>
       </div>
