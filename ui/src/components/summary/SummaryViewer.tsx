@@ -13,6 +13,7 @@ import type {
   FHIRAllergyIntolerance, 
   FHIRCondition, 
   FHIRMedicationStatement,
+  FHIRMedicationAdministration,
   FHIRDeviceUseStatement,
   FHIRDevice
 } from '@/types/fhir';
@@ -25,7 +26,10 @@ interface SummaryViewerProps {
 export function SummaryViewer({ bundle, patientId }: SummaryViewerProps) {
   const allergies = extractResourcesFromBundle<FHIRAllergyIntolerance>(bundle, 'AllergyIntolerance');
   const conditions = extractResourcesFromBundle<FHIRCondition>(bundle, 'Condition');
-  const medications = extractResourcesFromBundle<FHIRMedicationStatement>(bundle, 'MedicationStatement');
+  // Try both MedicationStatement and MedicationAdministration (due to transformation workaround)
+  const medicationStatements = extractResourcesFromBundle<FHIRMedicationStatement>(bundle, 'MedicationStatement');
+  const medicationAdministrations = extractResourcesFromBundle<FHIRMedicationAdministration>(bundle, 'MedicationAdministration');
+  const medications = [...medicationStatements, ...medicationAdministrations];
   const deviceUseStatements = extractResourcesFromBundle<FHIRDeviceUseStatement>(bundle, 'DeviceUseStatement');
   const devices = extractResourcesFromBundle<FHIRDevice>(bundle, 'Device');
 

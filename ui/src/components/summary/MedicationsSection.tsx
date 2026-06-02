@@ -4,10 +4,12 @@ import { ChevronUpIcon, BeakerIcon } from '@heroicons/react/24/outline';
 import { Card } from '@/components/ui/Card';
 import { JsonToggle } from './JsonToggle';
 import { getCodeableConceptDisplay, formatDateTime } from '@/lib/fhir-utils';
-import type { FHIRMedicationStatement } from '@/types/fhir';
+import type { FHIRMedicationStatement, FHIRMedicationAdministration } from '@/types/fhir';
+
+type FHIRMedication = FHIRMedicationStatement | FHIRMedicationAdministration;
 
 interface MedicationsSectionProps {
-  medications: FHIRMedicationStatement[];
+  medications: FHIRMedication[];
 }
 
 export function MedicationsSection({ medications }: MedicationsSectionProps) {
@@ -31,7 +33,10 @@ export function MedicationsSection({ medications }: MedicationsSectionProps) {
                     <BeakerIcon className="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-success-500" />
                     <div>
                       <p className="font-medium text-slate-900">
-                        {getCodeableConceptDisplay(medication.medicationCodeableConcept)}
+                        {medication.medicationCodeableConcept && 
+                         (medication.medicationCodeableConcept.coding && medication.medicationCodeableConcept.coding.length > 0 || medication.medicationCodeableConcept.text)
+                          ? getCodeableConceptDisplay(medication.medicationCodeableConcept)
+                          : medication.medicationReference?.display || 'Medication (reference)'}
                       </p>
                       {medication.status && (
                         <p className="text-sm text-slate-600 mt-1">
@@ -58,13 +63,46 @@ export function MedicationsSection({ medications }: MedicationsSectionProps) {
                           <p className="text-slate-900">{formatDateTime(medication.effectiveDateTime)}</p>
                         </div>
                       )}
-                      {medication.dateAsserted && (
+                      {'effectivePeriod' in medication && medication.effectivePeriod?.start && (
+                        <div>
+                          <span className="text-slate-600 font-medium">Period:</span>
+                          <p className="text-slate-900">
+                            {formatDateTime(medication.effectivePeriod.start)}
+                            {medication.effectivePeriod.end && ` - ${formatDateTime(medication.effectivePeriod.end)}`}
+                          </p>
+                        </div>
+                      )}
+                      {'dateAsserted' in medication && medication.dateAsserted && (
                         <div>
                           <span className="text-slate-600 font-medium">Date Asserted:</span>
                           <p className="text-slate-900">{formatDateTime(medication.dateAsserted)}</p>
                         </div>
                       )}
                     </div>
+                    
+                    {medication.dosage && (
+                      <div className="pt-2">
+                        <span className="text-slate-600 font-medium">Dosage:</span>
+                        <p className="text-slate-900 mt-1">
+                          {Array.isArray(medication.dosage) 
+                            ? medication.dosage.map(d => d.text).filter(Boolean).join('; ')
+                            : 'dosage' in medication.dosage && medication.dosage.text}
+                        </p>
+                      </div>
+                    )}
+                    
+                    {'reasonCode' in medication && medication.reasonCode && medication.reasonCode.length > 0 && (
+                      <div className="pt-2">
+                        <span className="text-slate-600 font-medium">Reason:</span>
+                        <div className="mt-1 space-y-1">
+                          {medication.reasonCode.map((reason, idx) => (
+                            <p key={idx} className="text-slate-900">
+                              {getCodeableConceptDisplay(reason)}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     
                     <div className="pt-3 border-t border-slate-200">
                       <JsonToggle data={medication} label="View Details (JSON)" />
