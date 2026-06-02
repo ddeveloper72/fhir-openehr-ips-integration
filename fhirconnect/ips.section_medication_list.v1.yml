@@ -12,18 +12,19 @@ spec:
     structureDefinition: http://hl7.org/fhir/StructureDefinition/BackboneElement
 
 mappings:
-  #  - name: "entry"
-  #    with:
-  #      fhir: "entry"
-  #      openehr: "$reference/items[...]"
-  #    reference:
-  #      resourceType: "Condition"
-  #      mappings:
-  #        - name: "problemDiagnosis"
-  #          with:
-  #            fhir: "$fhirRoot"
-  #            openehr: "$archetype/items[...]"
-  #          slotArchetype: "..."
+  - name: "entry"
+    with:
+      fhir: "entry"
+      openehr: "$reference/items[openEHR-EHR-ACTION.medication.v1]"
+    reference:
+      resourceType: "MedicationStatement"
+      mappings:
+        - name: "medicationAction"
+          with:
+            fhir: "$fhirRoot"
+            openehr: "$archetype/items[openEHR-EHR-ACTION.medication.v1]"
+          slotArchetype: "ACTION.medication.v1"
+
   - name: "title"
     with:
       fhir: "$fhirRoot"
