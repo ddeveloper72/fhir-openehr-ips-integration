@@ -30,6 +30,25 @@ The web interface provides:
 - **Summary Viewer**: Display patient IPS with sections for allergies, conditions, medications, and devices
 - **Visual Flow Diagrams**: Real-time animated visualizations of FHIR query, store, and summary operations
 
+## Known Limitations & Workarounds
+
+### Medication Mapping Limitation
+
+The openFHIR engine (v2.2.3) includes mappings for `MedicationAdministration` resources but not for `MedicationStatement` resources used in IPS Bundles. 
+
+**Workaround Implemented**: The UI automatically transforms `MedicationStatement` resources to `MedicationAdministration` during bundle submission. This transformation:
+- Maps status values between the two resource types
+- Preserves medication details, dosage, and clinical context
+- Maintains reference integrity within the bundle
+
+**Supported Clinical Sections**:
+- Allergies and Intolerances (EVALUATION archetype)
+- Problem List / Conditions (EVALUATION archetype)
+- Medical Devices (EVALUATION archetype)
+- Medications (ACTION archetype with transformation)
+
+**Note**: This is a temporary workaround. A GitHub issue has been filed with the openFHIR project to request native MedicationStatement support for IPS use cases.
+
 ## Lets Build: openEHR-to-FHIR IPS Integration
 
 This session walks through building a working FHIR facade on top of an openEHR CDR, using the International Patient
