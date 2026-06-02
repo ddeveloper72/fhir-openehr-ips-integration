@@ -3,8 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import { ArchitectureDiagram } from '@/components/architecture/ArchitectureDiagram';
-import { PatientSearch } from '@/components/patient/PatientSearch';
-import { PatientList } from '@/components/patient/PatientList';
+import { PatientSearchAndList } from '@/components/patient/PatientSearchAndList';
 import { Button } from '@/components/ui/Button';
 import { PlusIcon } from '@heroicons/react/24/outline';
 ---
@@ -35,22 +34,7 @@ import { PlusIcon } from '@heroicons/react/24/outline';
       />
     </div>
 
-    <div class="mb-6">
-      <PatientSearch 
-        client:load
-        onResults={(patients) => {
-          // This will trigger a re-render with filtered results
-          const listContainer = document.getElementById('patient-list-container');
-          if (listContainer) {
-            // The list will be re-rendered via React state
-          }
-        }}
-      />
-    </div>
-
-    <div id="patient-list-container">
-      <PatientList client:load />
-    </div>
+    <PatientSearchAndList client:load />
   </div>
 
   <Footer slot="footer" />
