@@ -157,11 +157,57 @@ export interface FHIRMedicationStatement {
     }>;
     text?: string;
   };
+  medicationReference?: {
+    reference?: string;
+    display?: string;
+  };
   subject?: {
     reference?: string;
   };
   effectiveDateTime?: string;
   dateAsserted?: string;
+  dosage?: Array<{
+    text?: string;
+    timing?: any;
+  }>;
+}
+
+export interface FHIRMedicationAdministration {
+  resourceType: 'MedicationAdministration';
+  id?: string;
+  status?: string;
+  medicationCodeableConcept?: {
+    coding?: Array<{
+      system?: string;
+      code?: string;
+      display?: string;
+    }>;
+    text?: string;
+  };
+  medicationReference?: {
+    reference?: string;
+    display?: string;
+  };
+  subject?: {
+    reference?: string;
+  };
+  effectiveDateTime?: string;
+  effectivePeriod?: {
+    start?: string;
+    end?: string;
+  };
+  dosage?: {
+    text?: string;
+    dose?: any;
+  };
+  reasonCode?: Array<{
+    coding?: Array<{
+      system?: string;
+      code?: string;
+      display?: string;
+    }>;
+    text?: string;
+  }>;
 }
 
 export interface FHIRDeviceUseStatement {
