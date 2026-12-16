@@ -26,6 +26,8 @@ docker compose up
 # Backend API at http://localhost:4080
 ```
 
+The stack also starts PostgreSQL and EHRbase and initializes the IPS template. The EHRbase API is available on localhost port 8084. Existing remote CDR records are not automatically migrated. See the root setup guide for persistence and security information.
+
 ### Option 2: Local Development
 
 Run the UI in development mode:
@@ -109,6 +111,7 @@ The UI communicates with the Firely Server API, which uses the openFHIR plugin t
 - Ensure bundle has `resourceType: "Bundle"`
 - Check that Composition resource exists in the bundle
 - Verify patient exists before submitting bundle
+- Check `docker compose ps -a` and `docker compose logs ehrbase ehrbase-init firely`
 
 ### Summary not loading
 
