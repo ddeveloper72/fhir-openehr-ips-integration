@@ -12,6 +12,8 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+      ehrbase-init:
+        condition: service_completed_successfully
 
   mongodb:
     image: mongo:7
@@ -28,6 +30,59 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  ehrdb:
+    image: ehrbase/ehrbase-v2-postgres:16.2
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      EHRBASE_USER_ADMIN: ehrbase
+      EHRBASE_PASSWORD_ADMIN: ehrbase
+      EHRBASE_USER: ehrbase_restricted
+      EHRBASE_PASSWORD: ehrbase_restricted
+    volumes:
+      - ehrdb-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ehrbase"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ehrbase:
+    image: ehrbase/ehrbase:2.40.0
+    environment:
+      DB_URL: jdbc:postgresql://ehrdb:5432/ehrbase
+      DB_USER_ADMIN: ehrbase
+      DB_PASS_ADMIN: ehrbase
+      DB_USER: ehrbase_restricted
+      DB_PASS: ehrbase_restricted
+      SECURITY_AUTHTYPE: BASIC
+      SECURITY_AUTHUSER: ehrbase-user
+      SECURITY_AUTHPASSWORD: SuperSecretPassword
+    ports:
+      - "127.0.0.1:8084:8080"
+    depends_on:
+      ehrdb:
+        condition: service_healthy
+
+  ehrbase-init:
+    image: curlimages/curl:8.12.1
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        url='http://ehrbase:8080/ehrbase/rest/openehr/v1/definition/template/adl1.4'
+        curl --fail --silent --show-error --retry 120 --retry-delay 2 --retry-all-errors --max-time 5 -u 'ehrbase-user:SuperSecretPassword' "$$url" -o /dev/null
+        status=$$(curl --silent --show-error -u 'ehrbase-user:SuperSecretPassword' -o /dev/null -w '%{http_code}' "$$url/International%20Patient%20Summary")
+        case "$$status" in
+          200) echo 'IPS template already exists' ;;
+          404) curl --fail --silent --show-error -u 'ehrbase-user:SuperSecretPassword' -H 'Content-Type: application/xml' --data-binary '@/templates/International Patient Summary.opt' "$$url" ;;
+          *) echo "Template lookup failed: HTTP $$status" >&2; exit 1 ;;
+        esac
+    volumes:
+      - ./fhirconnect:/templates:ro
+    depends_on:
+      ehrbase:
+        condition: service_started
 
   openfhir:
       image: openfhir/openfhir:latest
@@ -64,3 +119,4 @@ services:
 
 volumes:
   mongodb-data:
+  ehrdb-data:
