@@ -1,0 +1,104 @@
+# FHIR-openEHR IPS Integration - Simplified Setup
+# 
+# This docker-compose file uses pre-built images from Docker Hub
+# No need to clone the repository!
+#
+# Requirements:
+#   1. Docker and Docker Compose installed
+#   2. Firely Server license (firely-license.json) in ./config/ folder
+#
+# Quick Start:
+#   1. Create a folder: mkdir fhir-openehr-integration && cd fhir-openehr-integration
+#   2. Download this file and save as docker-compose.yml
+#   3. Create config folder: mkdir config
+#   4. Place your firely-license.json in ./config/
+#   5. Run: docker compose up -d
+#   6. Access UI at http://localhost:3000
+#
+# Get a free Firely license: https://fire.ly/firely-server-trial/
+
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: fhir-openehr-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - fhir-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  firely:
+    image: firely/server:6.7.0
+    container_name: fhir-openehr-firely
+    ports:
+      - "4080:4080"
+    environment:
+      - VONK_Repository=MongoDB
+      - VONK_MongoDbOptions__ConnectionString=mongodb://admin:admin@mongodb:27017/vonkdata?authSource=admin
+      - VONK_Administration__Repository=MongoDB
+      - VONK_Administration__MongoDbOptions__ConnectionString=mongodb://admin:admin@mongodb:27017/vonkadmin?authSource=admin
+      - VONK_License__LicenseFile=/app/config/firely-license.json
+    volumes:
+      - ./config:/app/config:ro
+      - ./vonk-imported:/app/vonk-imported
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - fhir-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4080/metadata"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  openfhir:
+    image: openfhir/openfhir:latest
+    container_name: fhir-openehr-openfhir
+    ports:
+      - "8083:8080"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://admin:admin@mongodb:27017/openfhir?authSource=admin
+      - SPRING_DATA_MONGODB_DATABASE=openfhir
+      - OPENFHIR_DB_TYPE=mongo
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - fhir-network
+
+  ui:
+    image: ddeveloper72/fhir-openehr-ui:latest
+    container_name: fhir-openehr-ui
+    ports:
+      - "3000:3000"
+    environment:
+      - PUBLIC_FHIR_API_URL=http://localhost:4080
+      - FHIR_API_URL=http://firely:4080
+    depends_on:
+      - firely
+      - openfhir
+    networks:
+      - fhir-network
+    volumes:
+      - ./config:/app/config:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+
+networks:
+  fhir-network:
+    driver: bridge
+
+volumes:
+  mongodb-data:
