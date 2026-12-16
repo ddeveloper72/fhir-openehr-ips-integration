@@ -1,6 +1,6 @@
 - id: local
   name: EHRbase
-  baseUrl: https://ips.open-fhir.com/ehrbase/rest
+  baseUrl: http://ehrbase:8080/ehrbase/rest
   authMethod: basic
   basicAuth:
     username: ehrbase-user
