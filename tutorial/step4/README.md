@@ -61,21 +61,19 @@ than on its own local FHIR store.
 
 Configuring integrated openEHR CDRs happens with a yaml file referenced in CdrsConfigFile.
 
-Example of cdrs.yml as follows:
+The root Compose stack already configures a local EHRbase instance. For a separate CDR, configure its URL and credentials in the YAML file; for example:
 
 ```yml
 - id: local
   name: EHRbase
-  baseUrl: http://ips.open-fhir.com/ehrbase/rest
+  baseUrl: <your-cdr-api-url>
   authMethod: basic
   basicAuth:
-    username: ehrbase-user
-    password: SuperSecretPassword
+    username: <your-cdr-username>
+    password: <your-cdr-password>
 ```
 
-Copy [cdrs.yml](cdrs.yml) to your `config/` folder and fill in the CDR URL provided on the day. It will be
-available inside the container at `/app/config/cdrs.yml`, which matches the `CdrsConfigFile` value already set in
-`appsettings.instance.json`.
+  The file is mounted at `/app/config/cdrs.yml`, matching `CdrsConfigFile` in `appsettings.instance.json`. Do not commit real credentials. The standalone tutorial's historical example URL may no longer be available; see the root setup guide for the local Compose stack.
 
 ### Filters
 
