@@ -21,6 +21,14 @@ A complete FHIR facade implementation on top of openEHR CDR, demonstrating Inter
 4. Access the UI at **http://localhost:3000**
 5. Access FHIR API at **http://localhost:4080**
 
+### Local EHRbase
+
+Docker Compose starts EHRbase and PostgreSQL, registers the IPS template on a new database, and stores openEHR data in the `ehrdb-data` volume. EHRbase is available locally at `http://localhost:8084/ehrbase/rest`; Firely connects to it through the Docker network. Initial startup can take a few minutes.
+
+The included database and EHRbase credentials are for local development only. Do not use this configuration for real patient data or expose it to an untrusted network.
+
+Switching from the previous remote CDR does not migrate its data. Existing Firely patients may have EHR identifiers for that remote CDR and will need a proper migration or new local patient records. Do not delete the database volume unless you intend to delete its openEHR data.
+
 ## 📊 User Interface Features
 
 The web interface provides:
