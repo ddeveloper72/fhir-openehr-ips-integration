@@ -35,10 +35,9 @@ ui/.astro/
 ui/package-lock.json
 
 # Environment Files (may contain sensitive data)
-ui/.env
-ui/.env.local
-ui/.env.production
-ui/.env.development
+**/.env
+**/.env.*
+!**/.env.example
 
 # Docker Volumes and Data
 vonk-imported/
@@ -46,6 +45,16 @@ mongodb-data/
 tutorial/workspace/vonk-imported/
 
 # Temporary Test Files and Development Artifacts
+**/test_*.ps1
+**/*_test.ps1
+**/trace_*.ps1
+tutorial/workspace/*.ps1
+tutorial/workspace/run_fix.bat
+tutorial/workspace/*_bundle.json
+tutorial/workspace/BUNDLE_UPLOAD_ISSUES.md
+tutorial/workspace/CORRECTION_SUMMARY.md
+tutorial/workspace/ORIGINAL_BUNDLES_ANALYSIS.md
+ui/temp_*.json
 **/test_summary*.json
 **/final_summary*.json
 **/corrected_summary*.json
