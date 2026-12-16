@@ -83,20 +83,9 @@ function transformMedicationStatementToAdministration(statement: any): any {
 
 3. **One-Way Transformation**: This is a client-side workaround. The openEHR CDR will store the data as ACTION.medication, but retrieval will return MedicationAdministration, not the original MedicationStatement.
 
-## Testing
+## Verification
 
-A test script is provided: `test_medication_transformation.ps1`
-
-Run the test:
-```powershell
-.\test_medication_transformation.ps1
-```
-
-The test verifies:
-1. MedicationStatement resources in the input bundle
-2. Successful transformation and submission
-3. MedicationAdministration resources in the output
-4. Medications appear in patient summary
+Using synthetic data, submit an IPS bundle containing MedicationStatement resources through the UI and check the resulting medication resources and patient summary. Do not use real patient data with the development stack.
 
 ## Future Improvements
 
@@ -113,7 +102,6 @@ The test verifies:
 ## Related Files
 
 - **Transformation Logic**: `ui/src/lib/fhir-client.ts`
-- **Test Script**: `test_medication_transformation.ps1`
 - **GitHub Issue Draft**: `GITHUB_ISSUE_DRAFT.md`
 - **Documentation**: `README.md` (Known Limitations section)
 
