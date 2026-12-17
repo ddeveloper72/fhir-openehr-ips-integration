@@ -85,7 +85,7 @@ services:
         condition: service_started
 
   openfhir:
-      image: openfhir/openfhir:latest
+      image: openfhir/openfhir:3.0.8
       container_name: openfhir
       ports:
         - "8083:8080"

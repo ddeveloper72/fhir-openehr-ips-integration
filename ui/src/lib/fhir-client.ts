@@ -71,69 +71,10 @@ export async function getPatient(id: string): Promise<FHIRPatient> {
   }
 }
 
-// Transform MedicationStatement to MedicationAdministration for openFHIR compatibility
-// openFHIR's ACTION.medication mapper expects MedicationAdministration, not MedicationStatement
-function transformMedicationStatementToAdministration(statement: any): any {
-  const administration: any = {
-    resourceType: 'MedicationAdministration',
-    id: statement.id,
-    meta: statement.meta,
-    status: statement.status === 'active' ? 'in-progress' : 
-            statement.status === 'completed' ? 'completed' :
-            statement.status === 'stopped' ? 'stopped' :
-            statement.status === 'entered-in-error' ? 'entered-in-error' : 'unknown',
-    medicationCodeableConcept: statement.medicationCodeableConcept,
-    medicationReference: statement.medicationReference,
-    subject: statement.subject,
-    context: statement.context,
-    effectiveDateTime: statement.effectiveDateTime,
-    effectivePeriod: statement.effectivePeriod,
-    dateAsserted: statement.dateAsserted,
-    informationSource: statement.informationSource,
-    reasonCode: statement.reasonCode,
-    reasonReference: statement.reasonReference,
-    note: statement.note,
-    dosage: statement.dosage,
-  };
-
-  // Map medication choice element
-  if (statement.medicationCodeableConcept) {
-    administration.medicationCodeableConcept = statement.medicationCodeableConcept;
-  } else if (statement.medicationReference) {
-    administration.medicationReference = statement.medicationReference;
-  }
-
-  return administration;
-}
-
-// Transform bundle to convert MedicationStatement resources to MedicationAdministration
-function transformBundleForOpenFHIR(bundle: FHIRBundle): FHIRBundle {
-  if (!bundle.entry) {
-    return bundle;
-  }
-
-  const transformedBundle = {
-    ...bundle,
-    entry: bundle.entry.map((entry: any) => {
-      if (entry.resource?.resourceType === 'MedicationStatement') {
-        return {
-          ...entry,
-          resource: transformMedicationStatementToAdministration(entry.resource),
-        };
-      }
-      return entry;
-    }),
-  };
-
-  return transformedBundle;
-}
-
 // Bundle operations
 export async function submitBundle(bundle: FHIRBundle): Promise<FHIRBundle> {
   try {
-    // Transform MedicationStatement to MedicationAdministration for openFHIR compatibility
-    const transformedBundle = transformBundleForOpenFHIR(bundle);
-    const response = await apiClient.post<FHIRBundle>('/', transformedBundle);
+    const response = await apiClient.post<FHIRBundle>('/', bundle);
     return response.data;
   } catch (error) {
     throw handleApiError(error);

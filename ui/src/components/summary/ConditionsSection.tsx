@@ -14,7 +14,7 @@ export function ConditionsSection({ conditions }: ConditionsSectionProps) {
   if (conditions.length === 0) {
     return (
       <Card title="Problem List / Conditions">
-        <p className="text-slate-600 text-sm">No conditions recorded.</p>
+        <p className="text-slate-600 text-sm">No conditions were returned in this summary.</p>
       </Card>
     );
   }

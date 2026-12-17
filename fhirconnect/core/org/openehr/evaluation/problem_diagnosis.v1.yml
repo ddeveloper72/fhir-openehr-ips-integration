@@ -41,7 +41,7 @@ mappings:
   - name: "bodySite"
     with:
       fhir: "$resource.bodySite"
-      openehr: "$archetype/data[at0012]"
+      openehr: "$archetype/data[at0001]/items[at0012]"
 
   - name: "severity"
     with:

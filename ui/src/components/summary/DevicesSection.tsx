@@ -15,7 +15,7 @@ export function DevicesSection({ deviceUseStatements, devices }: DevicesSectionP
   if (deviceUseStatements.length === 0) {
     return (
       <Card title="Medical Devices">
-        <p className="text-slate-600 text-sm">No medical devices recorded.</p>
+        <p className="text-slate-600 text-sm">No medical devices were returned in this summary.</p>
       </Card>
     );
   }

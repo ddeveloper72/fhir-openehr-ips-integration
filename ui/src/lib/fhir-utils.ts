@@ -19,7 +19,7 @@ export function getPatientDisplayName(patient: FHIRPatient): string {
 
 export function getOpenEHREhrId(patient: FHIRPatient): string | undefined {
   return patient.identifier?.find(
-    id => id.system === 'http://www.openehr.org/id/ehr_id'
+    id => id.system === 'http://openehr.org/NamingSystem/ehr-id' || id.system === 'http://www.openehr.org/id/ehr_id'
   )?.value;
 }
 

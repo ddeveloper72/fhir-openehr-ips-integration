@@ -14,7 +14,7 @@ export function AllergiesSection({ allergies }: AllergiesSectionProps) {
   if (allergies.length === 0) {
     return (
       <Card title="Allergies & Intolerances">
-        <p className="text-slate-600 text-sm">No allergies or intolerances recorded.</p>
+        <p className="text-slate-600 text-sm">No allergies or intolerances were returned in this summary.</p>
       </Card>
     );
   }

@@ -89,7 +89,7 @@ mappings:
   - name: "sectionMedications"
     with:
       fhir: "$resource.section"
-      openehr: "$composition/content[openEHR-EHR-SECTION.adhoc.v1 and name/value='Medication list']"
+      openehr: "$composition/content[openEHR-EHR-SECTION.adhoc.v1 and name/value='Medication Summary']"
     slotArchetype: "SECTION.adhoc.v1_medication_list"
     fhirCondition:
       targetRoot: "$resource.section"

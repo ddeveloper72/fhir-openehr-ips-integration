@@ -28,6 +28,7 @@ interface BundleAnalysis {
   deviceCount: number;
   totalResources: number;
   resourceTypes: string[];
+  resourceTypeCounts: Record<string, number>;
 }
 
 export function BundleAnalyzer({ bundle, patientId }: BundleAnalyzerProps) {
@@ -103,6 +104,12 @@ export function BundleAnalyzer({ bundle, patientId }: BundleAnalyzerProps) {
           color="indigo"
         />
       </div>
+
+      {analysis.medicationCount > 0 && (
+        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-3">
+          This bundle contains {analysis.medicationCount} medication statement or request resource(s). The current mapping does not reliably store these entries.
+        </p>
+      )}
 
       {/* Patient Information */}
       {analysis.hasPatient && (
@@ -199,7 +206,7 @@ export function BundleAnalyzer({ bundle, patientId }: BundleAnalyzerProps) {
               title="Create Patient First"
               description={
                 <span>
-                  This bundle references <code className="bg-slate-100 px-1 rounded text-xs">{analysis.patientReference}</code> which doesn't exist. 
+                  Select an existing patient for this bundle before submitting.
                   <a href="/patients/new" className="text-primary-600 hover:text-primary-700 underline ml-1 font-medium">
                     Create a patient
                   </a> first.
@@ -234,7 +241,7 @@ export function BundleAnalyzer({ bundle, patientId }: BundleAnalyzerProps) {
                 key={type}
                 className="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-700 rounded"
               >
-                {type}
+                {type}: {analysis.resourceTypeCounts[type]}
               </span>
             ))}
           </div>
@@ -347,5 +354,6 @@ function analyzeBundle(bundle: FHIRBundle): BundleAnalysis {
     deviceCount: resourceTypeCounts['DeviceUseStatement'] || 0,
     totalResources: entries.length,
     resourceTypes: Object.keys(resourceTypeCounts).sort(),
+    resourceTypeCounts,
   };
 }

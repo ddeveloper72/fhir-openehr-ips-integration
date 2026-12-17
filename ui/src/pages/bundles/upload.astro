@@ -42,15 +42,15 @@ const patientId = url.searchParams.get('patientId') || undefined;
       </div>
 
       <div class="space-y-6">
-        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-lg p-4" role="status">
           <div class="flex items-start">
-            <svg class="w-5 h-5 text-green-600 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
             <div class="flex-1">
-              <p class="text-sm font-semibold text-green-900">System Ready</p>
-              <p class="text-xs text-green-800 mt-1">
-                AQL import successful. Bundle submission and summary retrieval are working correctly.
+              <p class="text-sm font-semibold text-amber-900">Mapping coverage is incomplete</p>
+              <p class="text-xs text-amber-800 mt-1">
+                A successful submission does not guarantee every section or medication is stored. Keep the original bundle and verify the returned summary.
+              </p>
+              <p class="text-xs text-amber-800 mt-1">
+                Verify every patient reference before submission. Conflicting references can be combined into one patient record.
               </p>
             </div>
           </div>
@@ -375,7 +375,7 @@ const patientId = url.searchParams.get('patientId') || undefined;
               </svg>
               <div class="flex-1">
                 <p class="text-green-900 font-bold text-base">✓ Bundle Submitted Successfully!</p>
-                <p class="text-green-700 text-xs mt-1">All resources have been stored and mapped to openEHR</p>
+                <p class="text-green-700 text-xs mt-1">The server accepted the bundle. This does not confirm that every resource was mapped or stored.</p>
                 ${patientId ? '<p class="text-green-700 text-xs mt-1">Redirecting to patient summary...</p>' : ''}
               </div>
             </div>

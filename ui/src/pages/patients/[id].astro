@@ -2,6 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
+import { PatientCompositions } from '@/components/patient/PatientCompositions';
 
 const { id } = Astro.params;
 
@@ -44,17 +45,15 @@ try {
       </div>
     ) : patient && (
       <div class="space-y-6">
-        <div class="flex justify-between items-start">
+        <div class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start">
           <div>
             <h1 class="text-3xl font-bold text-slate-900 mb-2">
               {patient.name?.[0]?.given?.join(' ')} {patient.name?.[0]?.family}
             </h1>
-            <p class="text-slate-600">Patient ID: {patient.id}</p>
+            <p class="break-all text-slate-600">Patient ID: {patient.id}</p>
           </div>
-          <a href={`/summary/${id}`}>
-            <button class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
-              View Summary
-            </button>
+          <a href={`/summary/${id}`} class="inline-flex self-start px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+            View Summary
           </a>
         </div>
 
@@ -96,6 +95,8 @@ try {
             )}
           </div>
         </div>
+
+        <PatientCompositions client:load patientId={patient.id} />
 
         <div class="flex space-x-4">
           <a href="/patients" class="text-primary-600 hover:text-primary-700 text-sm font-medium">

@@ -16,7 +16,7 @@ export function MedicationsSection({ medications }: MedicationsSectionProps) {
   if (medications.length === 0) {
     return (
       <Card title="Medication List">
-        <p className="text-slate-600 text-sm">No medications recorded.</p>
+        <p className="text-slate-600 text-sm">No medications were returned in this summary.</p>
       </Card>
     );
   }

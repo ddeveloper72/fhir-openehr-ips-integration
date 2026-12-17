@@ -27,6 +27,8 @@ Docker Compose starts EHRbase and PostgreSQL, registers the IPS template on a ne
 
 The included database and EHRbase credentials are for local development only. Do not use this configuration for real patient data or expose it to an untrusted network.
 
+On a patient's details page, **Stored IPS bundles** lists the patient's current IPS compositions. Delete a selected composition using its delete button and confirmation dialog, then upload a replacement for the same patient. The patient and other compositions remain; openEHR retains the deleted composition's version history. The UI has no user authentication, so do not expose it or its deletion endpoint to an untrusted network.
+
 Switching from the previous remote CDR does not migrate its data. Existing Firely patients may have EHR identifiers for that remote CDR and will need a proper migration or new local patient records. Do not delete the database volume unless you intend to delete its openEHR data.
 
 ## 📊 User Interface Features
@@ -42,20 +44,13 @@ The web interface provides:
 
 ### Medication Mapping Limitation
 
-The openFHIR engine (v2.2.3) includes mappings for `MedicationAdministration` resources but not for `MedicationStatement` resources used in IPS Bundles. 
+The stack uses openFHIR 3.0.8, but the local IPS mappings cover only selected sections. The UI preserves `MedicationStatement` resources on submission; the existing medication mapping is incomplete, and medication data may not be stored or returned. A previous conversion to `MedicationAdministration` has been removed because it changed the clinical meaning and did not fix the mapping.
 
-**Workaround Implemented**: The UI automatically transforms `MedicationStatement` resources to `MedicationAdministration` during bundle submission. This transformation:
-- Maps status values between the two resource types
-- Preserves medication details, dosage, and clinical context
-- Maintains reference integrity within the bundle
+Problem and allergy entries have been observed in the local CDR; medical devices are also configured. Other IPS sections, including immunizations, procedures, and observations, are not mapped by the current composition mapping. A successful upload does not guarantee complete storage. Keep the original bundle and verify the returned data.
 
-**Supported Clinical Sections**:
-- Allergies and Intolerances (EVALUATION archetype)
-- Problem List / Conditions (EVALUATION archetype)
-- Medical Devices (EVALUATION archetype)
-- Medications (ACTION archetype with transformation)
+The newer upstream IPS mapping still lists medication entry mapping as unfinished. A plugin or mapping upgrade requires isolated round-trip testing and clinical review before use with patient data.
 
-**Note**: This is a temporary workaround. A GitHub issue has been filed with the openFHIR project to request native MedicationStatement support for IPS use cases.
+The upload workflow updates the Composition subject but does not reconcile every patient reference in the bundle. The mapping engine can combine entries with conflicting subject references into one composition. Verify all patient references before submission; do not rely on this workflow for clinical data.
 
 ## Lets Build: openEHR-to-FHIR IPS Integration
 
