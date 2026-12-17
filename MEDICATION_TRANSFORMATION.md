@@ -1,12 +1,12 @@
-# MedicationStatement Transformation - Implementation Notes
+# IPS Medication Mapping
 
 ## Overview
 
-This document describes the workaround implemented to handle the incompatibility between IPS Bundles (which use MedicationStatement) and openFHIR's ACTION.medication mapper (which expects MedicationAdministration).
+The current IPS medication mapping is incomplete. An isolated conversion test with openFHIR 3.0.8 did not map a synthetic `MedicationStatement` into the openEHR composition, even after correcting the medication section path. A successful upload does not prove that medication entries were stored.
 
 ## Problem Statement
 
-The International Patient Summary (IPS) specification uses `MedicationStatement` resources for the Medication List section. However, openFHIR v2.2.3's ACTION.medication.v1 mapper only supports `MedicationAdministration` resources, based on the FHIRConnect mapping library.
+The International Patient Summary (IPS) specification uses `MedicationStatement` resources for the Medication List section. The local ACTION.medication.v1 mapper targets `MedicationAdministration` instead.
 
 ### Resource Type Difference
 
@@ -20,68 +20,13 @@ The International Patient Summary (IPS) specification uses `MedicationStatement`
   - Represents actual medication administration event
   - Used in: Detailed medication administration records
 
-## Solution Implemented
+## Submission
 
-### Client-Side Transformation
-
-A transformation function was added to the UI's FHIR client (`ui/src/lib/fhir-client.ts`) that automatically converts MedicationStatement resources to MedicationAdministration before bundle submission.
-
-### Transformation Logic
-
-```typescript
-function transformMedicationStatementToAdministration(statement: any): any {
-  const administration = {
-    resourceType: 'MedicationAdministration',
-    id: statement.id,
-    meta: statement.meta,
-    
-    // Status mapping
-    status: statement.status === 'active' ? 'in-progress' : 
-            statement.status === 'completed' ? 'completed' :
-            statement.status === 'stopped' ? 'stopped' :
-            statement.status === 'entered-in-error' ? 'entered-in-error' : 'unknown',
-    
-    // Preserved fields
-    medicationCodeableConcept: statement.medicationCodeableConcept,
-    medicationReference: statement.medicationReference,
-    subject: statement.subject,
-    context: statement.context,
-    effectiveDateTime: statement.effectiveDateTime,
-    effectivePeriod: statement.effectivePeriod,
-    reasonCode: statement.reasonCode,
-    reasonReference: statement.reasonReference,
-    note: statement.note,
-    dosage: statement.dosage,
-  };
-  
-  return administration;
-}
-```
-
-### Status Mapping
-
-| MedicationStatement Status | MedicationAdministration Status | Notes |
-|---------------------------|--------------------------------|-------|
-| active | in-progress | Ongoing medication |
-| completed | completed | Medication course finished |
-| stopped | stopped | Medication discontinued |
-| entered-in-error | entered-in-error | Data entry error |
-| intended | in-progress | Planned medication treated as active |
-| on-hold | on-hold | Temporarily suspended |
-| not-taken | not-done | Not actually taken |
-| unknown | unknown | Status unclear |
+The UI submits medication resources without changing their type. It previously converted `MedicationStatement` to `MedicationAdministration`, but the two represent different clinical concepts and the conversion did not fix the mapping. Previously submitted data is not repaired by this change.
 
 ## Limitations
 
-1. **Semantic Mismatch**: MedicationStatement and MedicationAdministration represent different concepts. This transformation loses some semantic precision.
-
-2. **Lost Information**: Some MedicationStatement-specific fields are not mapped:
-   - `statusReason`: Why medication was stopped/held
-   - `category`: Setting where medication is taken (inpatient/outpatient/community)
-   - `informationSource`: Who provided the information
-   - `derivedFrom`: Supporting documentation
-
-3. **One-Way Transformation**: This is a client-side workaround. The openEHR CDR will store the data as ACTION.medication, but retrieval will return MedicationAdministration, not the original MedicationStatement.
+Keep the original bundle and do not use this development stack for clinical decisions. Medication statements may not be stored or returned. The upstream IPS medication entry mapping is also unfinished.
 
 ## Verification
 
@@ -89,19 +34,11 @@ Using synthetic data, submit an IPS bundle containing MedicationStatement resour
 
 ## Future Improvements
 
-### Short-term
-- Add logging to track transformations
-- Include transformation metadata in resource meta field
-- Add validation warnings for lost information
-
-### Long-term (requires openFHIR changes)
-- Native MedicationStatement support in openFHIR
-- Separate ACTION mapper for MedicationStatement
-- Proper ISM transition mapping for MedicationStatement workflow states
+Implementing medication support requires a clinically reviewed mapping and synthetic end-to-end tests for status, medication identification, dose, timing, references, and round-trip fidelity.
 
 ## Related Files
 
-- **Transformation Logic**: `ui/src/lib/fhir-client.ts`
+- **Submission**: `ui/src/lib/fhir-client.ts`
 - **GitHub Issue Draft**: `GITHUB_ISSUE_DRAFT.md`
 - **Documentation**: `README.md` (Known Limitations section)
 
@@ -116,10 +53,9 @@ Using synthetic data, submit an IPS bundle containing MedicationStatement resour
 
 If you encounter problems with medication mapping:
 1. Check Docker logs: `docker logs openfhir`
-2. Verify transformation in browser developer tools (Network tab)
-3. Test with the provided test script
-4. Review the GitHub issue draft for detailed technical background
+2. Verify the returned summary against the original bundle using synthetic data
+3. Review the GitHub issue draft for detailed technical background
 
 ---
 
-Last Updated: May 27, 2026
+Last Updated: December 16, 2026
